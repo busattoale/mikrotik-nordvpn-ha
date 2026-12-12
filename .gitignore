@@ -1,0 +1,17 @@
+secrets.yaml
+config.local.json
+rendered/
+rendered-ha/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.backup
+*.pcap
+*.pcapng
+*.log
+.storage/
