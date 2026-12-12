@@ -1,0 +1,24 @@
+# Optional weekly report using completed utility-meter periods.
+automation:
+  - id: nordvpn_weekly_traffic_report
+    alias: NordVPN weekly traffic report
+    triggers:
+      - trigger: time
+        at: '08:00:00'
+    conditions:
+      - condition: time
+        weekday: [mon]
+    actions:
+      - action: persistent_notification.create
+        data:
+          title: NordVPN weekly traffic report
+          notification_id: nordvpn_weekly_traffic_report
+          message: >-
+            {% for label, prefix in [('VPN', 'total')] %}
+            {{ label }}:
+            {% for direction in ['rx', 'tx'] %}
+            {% set v = state_attr('sensor.vpn_monitor_' ~ prefix ~ '_' ~ direction ~ '_weekly', 'last_period') %}
+            {{ direction | upper }}: {{ ('%.3f GB' | format(v | float)) if is_number(v) else 'Unavailable' }}
+            {% endfor %}
+            {% endfor %}
+    mode: single

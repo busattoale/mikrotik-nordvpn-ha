@@ -1,0 +1,11 @@
+# REVIEW ONLY. Dedicated routed client interface; not a universal firewall.
+# Replace existing FastTrack policy BEFORE enabling protected clients.
+# Insert these rules above FastTrack and all established/related accepts.
+# Local exceptions must be trusted routed destinations, not public networks.
+/ip firewall filter
+add chain=forward in-interface=@@PROTECTED_INTERFACE@@ out-interface=!@@WG_INTERFACE@@ dst-address-list=!NORD-LOCAL action=drop comment="NordVPN fail closed IPv4" place-before=0
+/ipv6 firewall filter
+add chain=forward in-interface=@@PROTECTED_INTERFACE@@ action=drop comment="NordVPN block routed IPv6" place-before=0
+# Disable FastTrack globally for initial validation (review impact).
+# /ip firewall filter disable [find where action=fasttrack-connection]
+# Existing FastTracked connections must expire or be cleared before testing.

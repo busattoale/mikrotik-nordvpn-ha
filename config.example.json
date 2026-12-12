@@ -1,0 +1,25 @@
+{
+  "entity_map": {
+    "binary_sensor.utility_ping_router_mikrotik": "binary_sensor.utility_ping_router_mikrotik",
+    "sensor.mikrotik_example_router_environment_nordcurrentserverid": "sensor.mikrotik_example_router_environment_nordcurrentserverid",
+    "sensor.mikrotik_example_router_environment_nordmode": "sensor.mikrotik_example_router_environment_nordmode",
+    "sensor.mikrotik_example_router_port_wg_vpn_rx_total": "sensor.mikrotik_example_router_port_wg_vpn_rx_total",
+    "sensor.mikrotik_example_router_port_wg_vpn_tx_total": "sensor.mikrotik_example_router_port_wg_vpn_tx_total"
+  },
+  "routeros": {
+    "country_id": null,
+    "country_code": null,
+    "country_name": null,
+    "wg_interface": "wg-vpn",
+    "tunnel_ip": "10.5.0.2",
+    "routing_table": "nord",
+    "min_change_hours": 6,
+    "recovery_minutes": 10,
+    "load_gain": 10,
+    "health_interval": "1m",
+    "auto_interval": "30m",
+    "protected_interface": "vlan-vpn-example"
+  },
+  "router_url": "https://router.example.invalid:8443",
+  "active_server_refresh_seconds": 1800
+}

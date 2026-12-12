@@ -1,0 +1,16 @@
+/system scheduler
+add disabled=yes comment="NordVPN health check and automatic recovery" !days \
+    interval=@@HEALTH_INTERVAL@@ name=nord-health-monitor on-event=\
+    "/system/script/run nord-health-check" policy=ftp,read,write,policy,test \
+    start-time=startup
+add disabled=yes comment="Automatic NordVPN server optimization" !days \
+    interval=@@AUTO_INTERVAL@@ name=nord-auto-selection on-event=\
+    "/system/script/run nord-auto-select" policy=ftp,read,write,policy,test \
+    start-time=startup
+add disabled=yes comment="Synchronize persistent NordVPN state" !days \
+    interval=1m name=nord-state-sync on-event=\
+    "/system/script/run nord-state-sync" policy=read,write,policy,test \
+    start-time=startup
+add disabled=yes comment="NordVPN startup check" !days name=\
+    nord-startup-check on-event="/system/script/run nord-startup-check" \
+    policy=ftp,read,write,policy,test start-time=startup

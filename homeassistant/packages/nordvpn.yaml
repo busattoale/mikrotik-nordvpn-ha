@@ -1,0 +1,750 @@
+# NordVPN dynamic peer sensors
+# Locate the active peer by interface and comment rather than fixed peer ID.
+# Preserve HA entity IDs when the NordLynx public key changes.
+# This sensor layer does not change router configuration.
+# Peer RX/TX counters reset when switching servers.
+
+template:
+  - sensor:
+      - name: "NordVPN Active Server"
+        unique_id: nordvpn_active_server
+        icon: mdi:server-network
+        state: >-
+          {% set current_id = states('sensor.mikrotik_example_router_environment_nordcurrentserverid') | string %}
+          {% set ns = namespace(comment=none) %}
+          {% if current_id not in ['unknown', 'unavailable', 'none', ''] %}
+            {% for e in states.sensor %}
+              {% set comment = e.attributes.get('comment', '') | string %}
+              {% if e.attributes.get('interface') == 'wg-vpn'
+                    and e.entity_id.endswith('_rx')
+                    and (' ID ' ~ current_id) in comment
+                    and e.state not in ['unknown', 'unavailable', 'none'] %}
+                {% set ns.comment = comment %}
+              {% endif %}
+            {% endfor %}
+          {% endif %}
+          {% if ns.comment %}
+            {{ ns.comment.split(' ID ')[0] | replace('NordVPN ', '') }}
+          {% else %}
+            {{ none }}
+          {% endif %}
+        attributes:
+          server_id: >-
+            {{ states('sensor.mikrotik_example_router_environment_nordcurrentserverid') }}
+          peer_comment: >-
+            {% set current_id = states('sensor.mikrotik_example_router_environment_nordcurrentserverid') | string %}
+            {% set ns = namespace(comment=none) %}
+            {% if current_id not in ['unknown', 'unavailable', 'none', ''] %}
+              {% for e in states.sensor %}
+                {% set comment = e.attributes.get('comment', '') | string %}
+                {% if e.attributes.get('interface') == 'wg-vpn'
+                      and e.entity_id.endswith('_rx')
+                      and (' ID ' ~ current_id) in comment
+                      and e.state not in ['unknown', 'unavailable', 'none'] %}
+                  {% set ns.comment = comment %}
+                {% endif %}
+              {% endfor %}
+            {% endif %}
+            {{ ns.comment if ns.comment else 'unavailable' }}
+
+      - name: "NordVPN Peer Handshake"
+        unique_id: nordvpn_peer_handshake
+        icon: mdi:timer-outline
+        device_class: duration
+        unit_of_measurement: "s"
+        state_class: measurement
+        state: >-
+          {% set current_id = states('sensor.mikrotik_example_router_environment_nordcurrentserverid') | string %}
+          {% set ns = namespace(value=none) %}
+          {% if current_id not in ['unknown', 'unavailable', 'none', ''] %}
+            {% for e in states.sensor %}
+              {% set comment = e.attributes.get('comment', '') | string %}
+              {% if e.attributes.get('interface') == 'wg-vpn'
+                    and e.entity_id.endswith('_last_handshake')
+                    and (' ID ' ~ current_id) in comment
+                    and is_number(e.state) %}
+                {% set ns.value = e.state | float %}
+              {% endif %}
+            {% endfor %}
+          {% endif %}
+          {{ ns.value if ns.value is not none else none }}
+        attributes:
+          source_entity: >-
+            {% set current_id = states('sensor.mikrotik_example_router_environment_nordcurrentserverid') | string %}
+            {% set ns = namespace(entity='unavailable') %}
+            {% if current_id not in ['unknown', 'unavailable', 'none', ''] %}
+              {% for e in states.sensor %}
+                {% set comment = e.attributes.get('comment', '') | string %}
+                {% if e.attributes.get('interface') == 'wg-vpn'
+                      and e.entity_id.endswith('_last_handshake')
+                      and (' ID ' ~ current_id) in comment
+                      and is_number(e.state) %}
+                  {% set ns.entity = e.entity_id %}
+                {% endif %}
+              {% endfor %}
+            {% endif %}
+            {{ ns.entity }}
+
+      - name: "NordVPN Peer RX"
+        unique_id: nordvpn_peer_rx
+        icon: mdi:download-network-outline
+        device_class: data_size
+        unit_of_measurement: "B"
+        state: >-
+          {% set current_id = states('sensor.mikrotik_example_router_environment_nordcurrentserverid') | string %}
+          {% set ns = namespace(value=none) %}
+          {% if current_id not in ['unknown', 'unavailable', 'none', ''] %}
+            {% for e in states.sensor %}
+              {% set comment = e.attributes.get('comment', '') | string %}
+              {% if e.attributes.get('interface') == 'wg-vpn'
+                    and e.entity_id.endswith('_rx')
+                    and (' ID ' ~ current_id) in comment
+                    and is_number(e.state) %}
+                {% set ns.value = e.state | int %}
+              {% endif %}
+            {% endfor %}
+          {% endif %}
+          {{ ns.value if ns.value is not none else none }}
+        attributes:
+          source_entity: >-
+            {% set current_id = states('sensor.mikrotik_example_router_environment_nordcurrentserverid') | string %}
+            {% set ns = namespace(entity='unavailable') %}
+            {% if current_id not in ['unknown', 'unavailable', 'none', ''] %}
+              {% for e in states.sensor %}
+                {% set comment = e.attributes.get('comment', '') | string %}
+                {% if e.attributes.get('interface') == 'wg-vpn'
+                      and e.entity_id.endswith('_rx')
+                      and (' ID ' ~ current_id) in comment
+                      and is_number(e.state) %}
+                  {% set ns.entity = e.entity_id %}
+                {% endif %}
+              {% endfor %}
+            {% endif %}
+            {{ ns.entity }}
+
+      - name: "NordVPN Peer TX"
+        unique_id: nordvpn_peer_tx
+        icon: mdi:upload-network-outline
+        device_class: data_size
+        unit_of_measurement: "B"
+        state: >-
+          {% set current_id = states('sensor.mikrotik_example_router_environment_nordcurrentserverid') | string %}
+          {% set ns = namespace(value=none) %}
+          {% if current_id not in ['unknown', 'unavailable', 'none', ''] %}
+            {% for e in states.sensor %}
+              {% set comment = e.attributes.get('comment', '') | string %}
+              {% if e.attributes.get('interface') == 'wg-vpn'
+                    and e.entity_id.endswith('_tx')
+                    and (' ID ' ~ current_id) in comment
+                    and is_number(e.state) %}
+                {% set ns.value = e.state | int %}
+              {% endif %}
+            {% endfor %}
+          {% endif %}
+          {{ ns.value if ns.value is not none else none }}
+        attributes:
+          source_entity: >-
+            {% set current_id = states('sensor.mikrotik_example_router_environment_nordcurrentserverid') | string %}
+            {% set ns = namespace(entity='unavailable') %}
+            {% if current_id not in ['unknown', 'unavailable', 'none', ''] %}
+              {% for e in states.sensor %}
+                {% set comment = e.attributes.get('comment', '') | string %}
+                {% if e.attributes.get('interface') == 'wg-vpn'
+                      and e.entity_id.endswith('_tx')
+                      and (' ID ' ~ current_id) in comment
+                      and is_number(e.state) %}
+                  {% set ns.entity = e.entity_id %}
+                {% endif %}
+              {% endfor %}
+            {% endif %}
+            {{ ns.entity }}
+
+  - sensor:
+      - name: "NordVPN Active Country"
+        unique_id: nordvpn_active_country
+        icon: mdi:earth
+        state: >-
+          {% set server = states('sensor.nordvpn_active_server') %}
+          {% if server not in ['unknown', 'unavailable', 'none', ''] %}
+            {{ server.split(' #')[0] }}
+          {% else %}
+            {{ none }}
+          {% endif %}
+      - name: "NordVPN Mode"
+        unique_id: nordvpn_mode
+        icon: mdi:autorenew
+        state: >-
+          {% set mode = states('sensor.mikrotik_example_router_environment_nordmode') | lower %}
+          {% if mode in ['auto', 'manual'] %}{{ mode | upper }}{% else %}NOT CONFIGURED{% endif %}
+      - name: "NordVPN Active Server Load"
+        unique_id: nordvpn_active_server_load
+        icon: mdi:chart-donut
+        unit_of_measurement: "%"
+        state: >-
+          {% set value = state_attr('sensor.nordvpn_active_server_details', 'load') %}
+          {{ value if value is not none else none }}
+      - name: "NordVPN Active Server Endpoint"
+        unique_id: nordvpn_active_server_endpoint
+        icon: mdi:ip-network
+        state: >-
+          {{ state_attr('sensor.nordvpn_active_server_details', 'ip') or none }}
+      - name: "NordVPN Active Country ID"
+        unique_id: nordvpn_active_country_id
+        icon: mdi:identifier
+        state: >-
+          {{ state_attr('sensor.nordvpn_active_server_details', 'country_id') or none }}
+      - name: "NordVPN Active Country Code"
+        unique_id: nordvpn_active_country_code
+        icon: mdi:flag
+        state: >-
+          {{ state_attr('sensor.nordvpn_active_server_details', 'country_code') or none }}
+      - name: "NordVPN Active Server City"
+        unique_id: nordvpn_active_server_city
+        icon: mdi:city
+        state: >-
+          {{ state_attr('sensor.nordvpn_active_server_details', 'city') or none }}
+      - name: "NordVPN Active Server Hostname"
+        unique_id: nordvpn_active_server_hostname
+        icon: mdi:dns
+        state: >-
+          {{ state_attr('sensor.nordvpn_active_server_details', 'hostname') or none }}
+
+  - select:
+      - name: "NordVPN Country"
+        unique_id: nordvpn_country
+        icon: mdi:earth
+        state: "{{ states('input_text.nordvpn_selected_country') }}"
+        options: >-
+          {% set items = state_attr('sensor.nordvpn_country_catalog', 'items') or [] %}
+          {{ items | map(attribute='label') | list }}
+        select_option:
+          - action: input_text.set_value
+            target:
+              entity_id: input_text.nordvpn_selected_country
+            data:
+              value: "{{ option }}"
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.nordvpn_country_id
+            data:
+              value: "{{ option.split('—')[-1] | trim | int(106) }}"
+          - action: input_text.set_value
+            target:
+              entity_id: input_text.nordvpn_selected_server
+            data:
+              value: ""
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.nordvpn_server_id
+            data:
+              value: 0
+          - action: homeassistant.update_entity
+            target:
+              entity_id: sensor.nordvpn_server_catalog
+
+      - name: "NordVPN Server"
+        unique_id: nordvpn_server
+        icon: mdi:server
+        state: "{{ states('input_text.nordvpn_selected_server') }}"
+        options: >-
+          {% set items = state_attr('sensor.nordvpn_server_catalog', 'items') or [] %}
+          {% set labels = items | map(attribute='label') | list %}
+          {% set selected = states('input_text.nordvpn_selected_server') | trim %}
+          {% if selected not in ['', 'unknown', 'unavailable', 'none'] and selected not in labels %}
+            {{ labels + [selected] }}
+          {% else %}
+            {{ labels }}
+          {% endif %}
+        select_option:
+          - action: input_text.set_value
+            target:
+              entity_id: input_text.nordvpn_selected_server
+            data:
+              value: "{{ option }}"
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.nordvpn_server_id
+            data:
+              value: "{{ option.split('ID ')[-1] | int(0) }}"
+
+  - binary_sensor:
+      - name: "NordVPN Peer Connected"
+        unique_id: nordvpn_peer_connected
+        device_class: connectivity
+        icon: mdi:vpn
+        availability: >-
+          {{ is_number(states('sensor.nordvpn_peer_handshake')) }}
+        state: >-
+          {{ 0 < (states('sensor.nordvpn_peer_handshake') | float(0)) < 180 }}
+
+
+
+  - binary_sensor:
+      - name: "NordVPN Manual Switch Available"
+        unique_id: nordvpn_manual_switch_available
+        icon: mdi:swap-horizontal
+        # Availability depends on LAN router reachability,
+        # not on MikroTik Extended script buttons.
+        state: >-
+          {{ is_state('binary_sensor.utility_ping_router_mikrotik', 'on') }}
+      - name: "NordVPN Mode Switch Available"
+        unique_id: nordvpn_mode_switch_available
+        icon: mdi:autorenew
+        state: >-
+          {{ is_state('binary_sensor.utility_ping_router_mikrotik', 'on') }}
+
+
+
+# Without initial, HA restores previous values after restart.
+input_number:
+  nordvpn_country_id:
+    name: NordVPN Country ID selected
+    min: 1
+    max: 300
+    step: 1
+    mode: box
+    icon: mdi:earth
+  nordvpn_server_id:
+    name: NordVPN Server ID selected
+    min: 0
+    max: 2000000
+    step: 1
+    mode: box
+    icon: mdi:server
+
+input_text:
+  nordvpn_selected_country:
+    name: NordVPN Selected Country
+    max: 100
+    icon: mdi:earth
+  nordvpn_selected_server:
+    name: NordVPN Selected Server
+    max: 150
+    icon: mdi:server
+
+
+script:
+  nordvpn_refresh_catalogs:
+    alias: "NordVPN - Refresh all catalogs"
+    icon: mdi:refresh
+    mode: single
+    sequence:
+      - action: homeassistant.update_entity
+        target:
+          entity_id:
+            - sensor.nordvpn_country_catalog
+            - sensor.nordvpn_server_catalog
+            - sensor.nordvpn_active_server_details
+
+  nordvpn_refresh_country_servers:
+    alias: "NordVPN - Refresh country servers"
+    icon: mdi:refresh
+    mode: single
+    sequence:
+      - action: homeassistant.update_entity
+        target:
+          entity_id: sensor.nordvpn_server_catalog
+
+  nordvpn_manual_switch:
+    alias: "NordVPN - Switch server manually"
+    icon: mdi:swap-horizontal
+    mode: single
+    max_exceeded: warning
+    sequence:
+      - variables:
+          nord_selected_country_id: "{{ states('input_number.nordvpn_country_id') | int(0) }}"
+          nord_selected_server_id: "{{ states('input_number.nordvpn_server_id') | int(0) }}"
+          nord_catalog_country_id: "{{ state_attr('sensor.nordvpn_server_catalog', 'country_id') | int(0) }}"
+          nord_selected_server_valid: >-
+            {% set items = state_attr('sensor.nordvpn_server_catalog', 'items') or [] %}
+            {{ items | selectattr('id', 'equalto', states('input_number.nordvpn_server_id') | int(0)) | list | count > 0 }}
+      - if:
+          - condition: template
+            value_template: >-
+              {{ nord_selected_country_id | int(0) > 0
+                 and nord_selected_server_id | int(0) > 0
+                 and nord_catalog_country_id | int(0) == nord_selected_country_id | int(0)
+                 and nord_selected_server_valid | bool
+                 and is_state('sensor.nordvpn_mode', 'MANUAL')
+                 and is_state('binary_sensor.nordvpn_manual_switch_available', 'on') }}
+        then:
+          # Asynchronous REST start: router returns job ID immediately.
+          # Router engine owns locking, validation, switching and rollback.
+          - action: rest_command.mikrotik_nord_manual_switch_start
+            data:
+              country_id: "{{ nord_selected_country_id | int }}"
+              server_id: "{{ nord_selected_server_id | int }}"
+            response_variable: nord_start_response
+            continue_on_error: true
+          - variables:
+              nord_job_id: >-
+                {% if nord_start_response is defined
+                      and nord_start_response.status == 200
+                      and nord_start_response.content is mapping %}
+                  {{ nord_start_response.content.get('ret', '') }}
+                {% else %}
+                  {{ '' }}
+                {% endif %}
+              nord_job_running: true
+              nord_job_poll_error: false
+              nord_poll_count: 0
+          - if:
+              - condition: template
+                value_template: "{{ nord_job_id | trim == '' }}"
+            then:
+              - action: persistent_notification.create
+                data:
+                  title: "NordVPN - Switch start failed"
+                  message: >-
+                    REST API did not return a valid job ID.
+                    HTTP: {{ nord_start_response.status if nord_start_response is defined else 'no response' }}.
+                    Details: {{ nord_start_response.content if nord_start_response is defined else 'unavailable' }}.
+              - stop: "REST switch start not confirmed"
+          # Core may take 80 seconds to switch and another 80 to roll back.
+          # Poll every two seconds for four minutes; HA timeout does not stop router job.
+          - repeat:
+              while:
+                - condition: template
+                  value_template: "{{ nord_job_running | bool and not (nord_job_poll_error | bool) and (nord_poll_count | int(0)) < 120 }}"
+              sequence:
+                - action: rest_command.mikrotik_nord_script_jobs
+                  response_variable: nord_jobs_response
+                  continue_on_error: true
+                - variables:
+                    nord_job_poll_error: >-
+                      {{ nord_jobs_response is not defined
+                         or nord_jobs_response.status != 200
+                         or nord_jobs_response.content is not sequence
+                         or nord_jobs_response.content is string
+                         or nord_jobs_response.content is mapping }}
+                    nord_job_running: >-
+                      {% set ns = namespace(found=false) %}
+                      {% set jobs = nord_jobs_response.content
+                         if nord_jobs_response is defined
+                            and nord_jobs_response.status == 200
+                            and nord_jobs_response.content is sequence
+                            and nord_jobs_response.content is not string
+                            and nord_jobs_response.content is not mapping
+                         else [] %}
+                      {% for job in jobs %}
+                        {% if job.get('.id', '') == nord_job_id | trim %}
+                          {% set ns.found = true %}
+                        {% endif %}
+                      {% endfor %}
+                      {{ ns.found }}
+                    nord_poll_count: "{{ nord_poll_count | int(0) + 1 }}"
+                - if:
+                    - condition: template
+                      value_template: "{{ nord_job_running | bool }}"
+                  then:
+                    - delay: "00:00:02"
+          - if:
+              - condition: template
+                value_template: "{{ nord_job_poll_error | bool }}"
+            then:
+              - action: persistent_notification.create
+                data:
+                  title: "NordVPN - Unable to check job"
+                  message: >-
+                    Job {{ nord_job_id }} started, but Home Assistant cannot
+                    read the RouterOS job list. The operation may still be
+                    running: do not restart it. Check /system/script/job and router logs.
+            else:
+              - if:
+                  - condition: template
+                    value_template: "{{ nord_job_running | bool }}"
+                then:
+                  - action: persistent_notification.create
+                    data:
+                      title: "NordVPN - Switch still running"
+                      message: >-
+                        Router job {{ nord_job_id }} is still present after four minutes.
+                        Home Assistant did not stop it. Do not restart the switch:
+                        check the router and refresh status when the job finishes.
+                else:
+                  # Job completed: verify persistent stores and peer.
+                  - action: rest_command.mikrotik_nord_state_store
+                    response_variable: nord_state_response
+                    continue_on_error: true
+                  - action: rest_command.mikrotik_nord_mode_store
+                    response_variable: nord_mode_response
+                    continue_on_error: true
+                  - action: rest_command.mikrotik_nord_peer
+                    response_variable: nord_peer_response
+                    continue_on_error: true
+                  - variables:
+                      nord_state_comment: >-
+                        {% set rows = nord_state_response.content
+                           if nord_state_response is defined
+                              and nord_state_response.status == 200
+                              and nord_state_response.content is sequence
+                              and nord_state_response.content is not string
+                           else [] %}
+                        {{ rows[0].get('comment', '') if rows | count > 0 else '' }}
+                      nord_mode_comment: >-
+                        {% set rows = nord_mode_response.content
+                           if nord_mode_response is defined
+                              and nord_mode_response.status == 200
+                              and nord_mode_response.content is sequence
+                              and nord_mode_response.content is not string
+                           else [] %}
+                        {{ rows[0].get('comment', '') if rows | count > 0 else '' }}
+                      nord_peer_comment: >-
+                        {% set rows = nord_peer_response.content
+                           if nord_peer_response is defined
+                              and nord_peer_response.status == 200
+                              and nord_peer_response.content is sequence
+                              and nord_peer_response.content is not string
+                           else [] %}
+                        {{ rows[0].get('comment', '') if rows | count > 0 else '' }}
+                      nord_state_server_id: >-
+                        {% if 'serverId=' in nord_state_comment %}
+                          {{ nord_state_comment.split('serverId=', 1)[1].split(';', 1)[0] | int(0) }}
+                        {% else %}0{% endif %}
+                      nord_peer_server_id: >-
+                        {% set parts = nord_peer_comment.split(' ID ') %}
+                        {{ parts[-1] | int(0) if parts | count > 1 else 0 }}
+                      nord_manual_commit_ok: >-
+                        {{ 'mode=manual;' in nord_mode_comment
+                           and (';countryId=' ~ (nord_selected_country_id | string) ~ ';') in (';' ~ nord_mode_comment ~ ';') }}
+                      nord_peer_confirmed: >-
+                        {{ nord_peer_server_id | int(0) == nord_selected_server_id | int(0) }}
+                  - if:
+                      - condition: template
+                        value_template: >-
+                          {{ nord_state_server_id | int(0) == nord_selected_server_id | int(0)
+                             and nord_manual_commit_ok | bool
+                             and nord_peer_confirmed | bool }}
+                    then:
+                      - action: mikrotik_extended.refresh_data
+                        data:
+                          host: !secret nordvpn_router_host
+                      - delay: "00:00:03"
+                      - action: homeassistant.update_entity
+                        target:
+                          entity_id:
+                            - sensor.nordvpn_active_server_details
+                            - sensor.nordvpn_server_catalog
+                    else:
+                      - action: persistent_notification.create
+                        data:
+                          title: "NordVPN - Switch not confirmed"
+                          message: >-
+                            Job {{ nord_job_id }} finished, but final verification did not confirm
+                            the requested destination.
+                            Target: {{ nord_selected_server_id }} / Country {{ nord_selected_country_id }}.
+                            Persistent state: {{ nord_state_comment | trim }}.
+                            Mode: {{ nord_mode_comment | trim }}.
+                            Peer: {{ nord_peer_comment | trim }}.
+                            Check router logs before retrying.
+        else:
+          - action: persistent_notification.create
+            data:
+              title: "NordVPN - Manual switch unavailable"
+              message: >-
+                Select a valid country and server from the updated catalog.
+                Manual switching is only allowed when mode is MANUAL
+                and the router is reachable.
+
+  nordvpn_set_manual_mode:
+    alias: "NordVPN - Enable MANUAL mode"
+    icon: mdi:hand
+    mode: single
+    sequence:
+      - if:
+          - condition: state
+            entity_id: binary_sensor.nordvpn_mode_switch_available
+            state: "on"
+        then:
+          - action: rest_command.mikrotik_nord_set_mode
+            data:
+              mode: "manual"
+            response_variable: nord_mode_set_response
+            continue_on_error: true
+          - if:
+              - condition: template
+                value_template: >-
+                  {{ nord_mode_set_response is defined
+                     and nord_mode_set_response.status == 200
+                     and nord_mode_set_response.content is mapping
+                     and 'Mode updated successfully' in nord_mode_set_response.content.get('ret', '') }}
+            then:
+              - action: mikrotik_extended.refresh_data
+                data:
+                  host: !secret nordvpn_router_host
+              - delay: "00:00:02"
+              - action: homeassistant.update_entity
+                target:
+                  entity_id: sensor.nordvpn_mode
+            else:
+              - action: persistent_notification.create
+                data:
+                  title: "NordVPN - Failed to enable MANUAL mode"
+                  message: >-
+                    REST API did not confirm the mode update.
+                    Response: {{ nord_mode_set_response.content if nord_mode_set_response is defined else 'no response' }}
+        else:
+          - action: persistent_notification.create
+            data:
+              title: "NordVPN - Router unavailable"
+              message: "Router unreachable from LAN. Mode unchanged."
+
+  nordvpn_set_auto_mode:
+    alias: "NordVPN - Enable AUTO mode"
+    icon: mdi:autorenew
+    mode: single
+    sequence:
+      - if:
+          - condition: state
+            entity_id: binary_sensor.nordvpn_mode_switch_available
+            state: "on"
+        then:
+          - action: rest_command.mikrotik_nord_set_mode
+            data:
+              mode: "auto"
+            response_variable: nord_mode_set_response
+            continue_on_error: true
+          - if:
+              - condition: template
+                value_template: >-
+                  {{ nord_mode_set_response is defined
+                     and nord_mode_set_response.status == 200
+                     and nord_mode_set_response.content is mapping
+                     and 'Mode updated successfully' in nord_mode_set_response.content.get('ret', '') }}
+            then:
+              - action: mikrotik_extended.refresh_data
+                data:
+                  host: !secret nordvpn_router_host
+              - delay: "00:00:02"
+              - action: homeassistant.update_entity
+                target:
+                  entity_id: sensor.nordvpn_mode
+            else:
+              - action: persistent_notification.create
+                data:
+                  title: "NordVPN - Failed to enable AUTO mode"
+                  message: >-
+                    REST API did not confirm the mode update.
+                    Verify that the active server is in the configured AUTO country and check router logs.
+                    Response: {{ nord_mode_set_response.content if nord_mode_set_response is defined else 'no response' }}
+        else:
+          - action: persistent_notification.create
+            data:
+              title: "NordVPN - Router unavailable"
+              message: "Router unreachable from LAN. Mode unchanged."
+
+rest_command:
+  mikrotik_nord_set_mode:
+    url: !secret nordvpn_url_execute
+    method: POST
+    username: !secret mikrotik_control_username
+    password: !secret mikrotik_rest_password
+    authentication: basic
+    content_type: "application/json"
+    timeout: 30
+    verify_ssl: true
+    payload: >-
+      {"script":":global nordRequestedMode \"{{ mode }}\"; /system/script/run nord-set-mode","as-string":""}
+
+  mikrotik_nord_manual_switch_start:
+    url: !secret nordvpn_url_execute
+    method: POST
+    username: !secret mikrotik_control_username
+    password: !secret mikrotik_rest_password
+    authentication: basic
+    content_type: "application/json"
+    timeout: 30
+    verify_ssl: true
+    payload: >-
+      {"script":":global nordTargetCountryId {{ country_id | int }}; :global nordTargetId {{ server_id | int }}; /system/script/run nord-manual-switch"}
+
+  mikrotik_nord_script_jobs:
+    url: !secret nordvpn_url_system_script_job
+    method: GET
+    username: !secret mikrotik_control_username
+    password: !secret mikrotik_rest_password
+    authentication: basic
+    timeout: 15
+    verify_ssl: true
+
+  mikrotik_nord_state_store:
+    url: !secret nordvpn_url_system_script_name_nord_state_store_proplist_name_comment
+    method: GET
+    username: !secret mikrotik_control_username
+    password: !secret mikrotik_rest_password
+    authentication: basic
+    timeout: 15
+    verify_ssl: true
+
+  mikrotik_nord_mode_store:
+    url: !secret nordvpn_url_system_script_name_nord_mode_store_proplist_name_comment
+    method: GET
+    username: !secret mikrotik_control_username
+    password: !secret mikrotik_rest_password
+    authentication: basic
+    timeout: 15
+    verify_ssl: true
+
+  mikrotik_nord_peer:
+    url: !secret nordvpn_url_interface_wireguard_peers_interface_wg_vpn_proplist_comment_endpoint_address_current_endpoint_address_public_key_last_handshake_rx_tx
+    method: GET
+    username: !secret mikrotik_control_username
+    password: !secret mikrotik_rest_password
+    authentication: basic
+    timeout: 15
+    verify_ssl: true
+
+command_line:
+  # Read-only dynamic catalogs (requires /config/scripts/nordvpn_catalog.py).
+  - sensor:
+      name: "NordVPN Country Catalog"
+      unique_id: nordvpn_country_catalog
+      command: "python3 /config/scripts/nordvpn_catalog.py countries"
+      command_timeout: 30
+      scan_interval: 86400
+      availability: "{{ value_json is defined and value_json.ok | default(false) }}"
+      value_template: "{{ value_json.count | int(0) }}"
+      json_attributes:
+        - items
+        - ok
+        - error
+        - fetched_at
+
+  - sensor:
+      name: "NordVPN Server Catalog"
+      unique_id: nordvpn_server_catalog
+      command: >-
+        python3 /config/scripts/nordvpn_catalog.py servers
+        {{ states('input_number.nordvpn_country_id') | int(106) }}
+      command_timeout: 30
+      scan_interval: 86400
+      availability: "{{ value_json is defined and value_json.ok | default(false) }}"
+      value_template: "{{ value_json.count | int(0) }}"
+      json_attributes:
+        - items
+        - country_id
+        - ok
+        - error
+        - fetched_at
+
+  - sensor:
+      name: "NordVPN Active Server Details"
+      unique_id: nordvpn_active_server_details
+      command: >-
+        python3 /config/scripts/nordvpn_catalog.py active
+        {{ states('sensor.mikrotik_example_router_environment_nordcurrentserverid') | int(0) }}
+      command_timeout: 30
+      scan_interval: 1800
+      availability: "{{ value_json is defined and value_json.ok | default(false) }}"
+      value_template: "{{ value_json.name | default('unavailable') }}"
+      json_attributes:
+        - id
+        - name
+        - hostname
+        - ip
+        - load
+        - country_id
+        - country_name
+        - country_code
+        - city
+        - fetched_at

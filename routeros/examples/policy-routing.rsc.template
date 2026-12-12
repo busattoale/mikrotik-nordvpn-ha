@@ -1,0 +1,9 @@
+# REVIEW ONLY. Existing WireGuard interface and routing table required.
+# Add only if equivalent rules/routes do not already exist.
+# Local routing exceptions must precede the protected rule.
+/ip route
+add dst-address=0.0.0.0/0 gateway=@@WG_INTERFACE@@ routing-table=@@ROUTING_TABLE@@ comment="NordVPN default"
+/routing rule
+add interface=@@PROTECTED_INTERFACE@@ action=lookup-only-in-table table=@@ROUTING_TABLE@@ comment="NordVPN protected clients"
+/ip firewall nat
+add chain=srcnat out-interface=@@WG_INTERFACE@@ action=masquerade comment="NordVPN source NAT"

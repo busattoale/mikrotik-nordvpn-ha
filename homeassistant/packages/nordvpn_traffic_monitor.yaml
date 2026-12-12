@@ -1,0 +1,45 @@
+# WireGuard interface traffic only. Source counters must be cumulative GB.
+utility_meter:
+  vpn_monitor_total_rx_daily:
+    source: sensor.mikrotik_example_router_port_wg_vpn_rx_total
+    cycle: daily
+    periodically_resetting: true
+  vpn_monitor_total_rx_monthly:
+    source: sensor.mikrotik_example_router_port_wg_vpn_rx_total
+    cycle: monthly
+    periodically_resetting: true
+  vpn_monitor_total_rx_yearly:
+    source: sensor.mikrotik_example_router_port_wg_vpn_rx_total
+    cycle: yearly
+    periodically_resetting: true
+  vpn_monitor_total_tx_daily:
+    source: sensor.mikrotik_example_router_port_wg_vpn_tx_total
+    cycle: daily
+    periodically_resetting: true
+  vpn_monitor_total_tx_monthly:
+    source: sensor.mikrotik_example_router_port_wg_vpn_tx_total
+    cycle: monthly
+    periodically_resetting: true
+  vpn_monitor_total_tx_yearly:
+    source: sensor.mikrotik_example_router_port_wg_vpn_tx_total
+    cycle: yearly
+    periodically_resetting: true
+  vpn_monitor_total_rx_weekly:
+    source: sensor.mikrotik_example_router_port_wg_vpn_rx_total
+    cycle: weekly
+    periodically_resetting: true
+  vpn_monitor_total_tx_weekly:
+    source: sensor.mikrotik_example_router_port_wg_vpn_tx_total
+    cycle: weekly
+    periodically_resetting: true
+
+input_select:
+  vpn_monitor_period:
+    name: VPN monitor period
+    icon: mdi:calendar-range
+    options:
+      - Day
+      - Week
+      - Month
+      - Year
+    initial: Day

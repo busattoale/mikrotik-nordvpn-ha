@@ -1,0 +1,119 @@
+title: NordVPN
+views:
+- title: VPN
+  path: vpn
+  icon: mdi:vpn
+  type: sections
+  max_columns: 3
+  sections:
+  - type: grid
+    cards:
+    - type: heading
+      heading: VPN status
+      heading_style: title
+    - type: custom:mushroom-template-card
+      primary: '{{ states(''sensor.nordvpn_active_server'') }}'
+      secondary: '{{ states(''sensor.nordvpn_active_country'') }} · {{ states(''sensor.nordvpn_mode'')
+        | upper }}'
+      icon: mdi:shield-lock
+      icon_color: '{{ ''green'' if is_state(''binary_sensor.nordvpn_peer_connected'',''on'')
+        else ''red'' }}'
+      card_mod:
+        style: 'ha-card { border-radius: 16px; }'
+    - type: custom:mushroom-entity-card
+      entity: sensor.nordvpn_active_server_city
+    - type: custom:mushroom-entity-card
+      entity: sensor.nordvpn_active_server_load
+    - type: custom:mushroom-entity-card
+      entity: sensor.nordvpn_active_server_endpoint
+    - type: custom:mushroom-entity-card
+      entity: sensor.nordvpn_peer_handshake
+  - type: grid
+    cards:
+    - type: heading
+      heading: VPN management
+      heading_style: title
+    - type: custom:mushroom-template-card
+      primary: Automatic mode
+      icon: mdi:autorenew
+      tap_action:
+        action: perform-action
+        perform_action: script.turn_on
+        target:
+          entity_id: script.nordvpn_set_auto_mode
+    - type: custom:mushroom-template-card
+      primary: Manual mode
+      icon: mdi:hand-point-up
+      tap_action:
+        action: perform-action
+        perform_action: script.turn_on
+        target:
+          entity_id: script.nordvpn_set_manual_mode
+    - type: custom:mushroom-select-card
+      entity: select.nordvpn_country
+    - type: custom:mushroom-select-card
+      entity: select.nordvpn_server
+    - type: custom:mushroom-template-card
+      primary: Refresh catalogs
+      icon: mdi:refresh
+      tap_action:
+        action: perform-action
+        perform_action: script.turn_on
+        target:
+          entity_id: script.nordvpn_refresh_catalogs
+    - type: custom:mushroom-template-card
+      primary: Switch server
+      icon: mdi:swap-horizontal
+      tap_action:
+        action: perform-action
+        perform_action: script.turn_on
+        target:
+          entity_id: script.nordvpn_manual_switch
+  - type: grid
+    cards:
+    - type: heading
+      heading: WireGuard traffic
+      heading_style: title
+    - type: custom:mushroom-select-card
+      entity: input_select.vpn_monitor_period
+    - type: custom:mushroom-template-card
+      primary: Download
+      secondary: '{% set period = {''Day'':''daily'',''Week'':''weekly'',''Month'':''monthly'',''Year'':''yearly''}.get(states(''input_select.vpn_monitor_period''),''daily'')
+        %}
+
+        {% set rx = states(''sensor.vpn_monitor_total_rx_'' ~ period) %}
+
+        {% if is_number(rx) %}{{ ("%.3f GB" | format(rx | float)) }}{% else %}Unavailable{%
+        endif %}'
+      icon: mdi:download
+      icon_color: blue
+      card_mod:
+        style: 'ha-card { border-radius: 16px; }'
+    - type: custom:mushroom-template-card
+      primary: Upload
+      secondary: '{% set period = {''Day'':''daily'',''Week'':''weekly'',''Month'':''monthly'',''Year'':''yearly''}.get(states(''input_select.vpn_monitor_period''),''daily'')
+        %}
+
+        {% set tx = states(''sensor.vpn_monitor_total_tx_'' ~ period) %}
+
+        {% if is_number(tx) %}{{ ("%.3f GB" | format(tx | float)) }}{% else %}Unavailable{%
+        endif %}'
+      icon: mdi:upload
+      icon_color: blue
+      card_mod:
+        style: 'ha-card { border-radius: 16px; }'
+    - type: custom:mushroom-template-card
+      primary: Total
+      secondary: '{% set period = {''Day'':''daily'',''Week'':''weekly'',''Month'':''monthly'',''Year'':''yearly''}.get(states(''input_select.vpn_monitor_period''),''daily'')
+        %}
+
+        {% set rx = states(''sensor.vpn_monitor_total_rx_'' ~ period) %}
+
+        {% set tx = states(''sensor.vpn_monitor_total_tx_'' ~ period) %}
+
+        {% if is_number(rx) and is_number(tx) %}{{ ("%.3f GB" | format(rx | float
+        + tx | float)) }}{% else %}Unavailable{% endif %}'
+      icon: mdi:swap-vertical
+      icon_color: blue
+      card_mod:
+        style: 'ha-card { border-radius: 16px; }'
